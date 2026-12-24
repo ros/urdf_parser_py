@@ -508,6 +508,19 @@ class Robot(xmlr.Object):
             link = elem
             self.link_map[link.name] = link
 
+    def remove_aggregate(self, obj):
+        type_name = self.aggregate_type.get(obj)
+        xmlr.Object.remove_aggregate(self, obj)
+        if type_name == 'link':
+            del self.link_map[obj.name]
+        elif type_name == 'joint':
+            del self.joint_map[obj.name]
+            del self.parent_map[obj.child]
+            children = self.child_map[obj.parent]
+            children.remove((obj.name, obj.child))
+            if not children:
+                del self.child_map[obj.parent]
+
     def add_link(self, link):
         self.add_aggregate('link', link)
 
