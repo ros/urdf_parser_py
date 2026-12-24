@@ -311,7 +311,8 @@ class Param(object):
         if self.required:
             raise Exception("Required {} not set in XML: {}".format(self.type, self.xml_var))  # noqa
         elif not skip_default:
-            setattr(obj, self.var, self.default)
+            # Vector defaults belong to each parsed object, not the shared schema.
+            setattr(obj, self.var, copy.copy(self.default))
 
 
 class Attribute(Param):
