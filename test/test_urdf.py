@@ -20,6 +20,23 @@ class ParseException(xmlr.core.ParseError):
 
 
 class TestURDFParser(unittest.TestCase):
+    def test_lump_aggregates_preserves_members(self):
+        robot = urdf.Robot(name='test')
+        base = urdf.Link(name='base')
+        tip = urdf.Link(name='tip')
+        joint = urdf.Joint(name='fixed', parent='base', child='tip', joint_type='fixed')
+        robot.add_link(base)
+        robot.add_joint(joint)
+        robot.add_link(tip)
+
+        for _ in range(2):
+            robot.lump_aggregates()
+            self.assertEqual(robot.links, [base, tip])
+            self.assertEqual(robot.joints, [joint])
+            self.assertEqual(robot.child_map['base'], [('fixed', 'tip')])
+            self.assertEqual([elem.tag for elem in robot.to_xml()],
+                             ['link', 'link', 'joint'])
+
     @mock.patch('urdf_parser_py.xml_reflection.on_error',
                 mock.Mock(side_effect=ParseException))
     def parse(self, xml):

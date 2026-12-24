@@ -651,11 +651,12 @@ class Object(YamlReflection):
         self.get_aggregate_list(xml_var).remove(obj)
 
     def lump_aggregates(self):
-        """ Put all aggregate types together, just because """
+        """Rebuild serialization order without adding members a second time."""
         self.aggregate_init()
         for param in self.XML_REFL.aggregates:
             for obj in self.get_aggregate_list(param.xml_var):
-                self.add_aggregate(param.var, obj)
+                self.aggregate_order.append(obj)
+                self.aggregate_type[obj] = param.xml_var
 
     """ Compatibility """
 
