@@ -31,6 +31,22 @@ class TestURDFParser(unittest.TestCase):
         rewritten = minidom.parseString(robot.to_xml_string())
         self.assertTrue(xml_matches(xml, rewritten))
 
+    def test_gazebo_survives_repeated_serialization(self):
+        xml = """<robot name="demo" version="1.0">
+  <link name="base"/>
+  <gazebo reference="base">
+    <material>Gazebo/Blue</material>
+    <plugin name="example" filename="libexample.so">
+      <frame>base</frame>
+    </plugin>
+  </gazebo>
+</robot>"""
+        robot = self.parse(xml)
+        for _ in range(2):
+            output = minidom.parseString(robot.to_xml_string())
+            self.assertTrue(xml_matches(minidom.parseString(xml), output))
+            self.assertEqual(len(robot.gazebos[0]), 2)
+
     def test_new_transmission(self):
         xml = '''<?xml version="1.0"?>
 <robot name="test" version="1.0">

@@ -184,17 +184,17 @@ class VectorType(ListType):
 
 class RawType(ValueType):
     """
-    Simple, raw XML value. Need to bugfix putting this back into a document
+    Simple, raw XML value.
     """
 
     def from_xml(self, node, path):
         return node
 
     def write_xml(self, node, value):
-        # @todo rying to insert an element at root level seems to screw up
-        # pretty printing
-        children = xml_children(value)
-        list(map(node.append, children))
+        # lxml reparents appended elements. Leave the parsed subtree intact
+        # so that the same robot can be serialized more than once.
+        for child in xml_children(value):
+            node.append(copy.deepcopy(child))
         # Copy attributes
         for (attrib_key, attrib_value) in value.attrib.items():
             node.set(attrib_key, attrib_value)
