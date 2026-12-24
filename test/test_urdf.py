@@ -377,5 +377,30 @@ class TestCreateNew(unittest.TestCase):
         self.assertEqual(testcase.get('version'), '1.0')
 
 
+class TestRobotRemoval(unittest.TestCase):
+    def test_remove_joint_and_link(self):
+        robot = urdf.Robot(name='example')
+        for name in ['base', 'left', 'right']:
+            robot.add_link(urdf.Link(name=name))
+        for child in ['left', 'right']:
+            robot.add_joint(urdf.Joint(name='to_' + child, parent='base',
+                                       child=child, joint_type='fixed'))
+
+        robot.remove_aggregate(robot.joint_map['to_left'])
+        self.assertNotIn('left', robot.parent_map)
+        self.assertNotIn('to_left', robot.joint_map)
+        self.assertEqual(robot.child_map['base'], [('to_right', 'right')])
+        self.assertEqual(robot.get_chain('base', 'right'),
+                         ['base', 'to_right', 'right'])
+
+        robot.remove_aggregate(robot.link_map['left'])
+        self.assertNotIn('left', robot.link_map)
+        self.assertEqual(robot.get_root(), 'base')
+        robot.remove_aggregate(robot.joint_map['to_right'])
+        self.assertNotIn('base', robot.child_map)
+        robot.remove_aggregate(robot.link_map['base'])
+        self.assertEqual(robot.get_root(), 'right')
+
+
 if __name__ == '__main__':
     unittest.main()
