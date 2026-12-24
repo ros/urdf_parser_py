@@ -274,6 +274,18 @@ class LinkOriginTestCase(unittest.TestCase):
         self.assertEqual(origin.xyz, [0, 0, 0])
         self.assertEqual(origin.rpy, [0, 0, 0])
 
+    def test_origin_defaults_are_independent(self):
+        first = urdf.Pose.from_xml_string('<origin/>')
+        second = urdf.Pose.from_xml_string('<origin/>')
+        self.assertIsNot(first.xyz, second.xyz)
+        self.assertIsNot(first.rpy, second.rpy)
+
+        first.xyz[0] = 1
+        first.rpy[1] = 0.5
+        for pose in (second, urdf.Pose.from_xml_string('<origin/>')):
+            self.assertEqual(pose.xyz, [0, 0, 0])
+            self.assertEqual(pose.rpy, [0, 0, 0])
+
     def test_robot_link_defaults_xyz_set(self):
         xml = '''<?xml version="1.0"?>
 <robot name="test">
