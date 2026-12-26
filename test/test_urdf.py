@@ -113,6 +113,25 @@ class TestURDFParser(unittest.TestCase):
 </robot>'''
         self.parse_and_compare(xml)
 
+    def test_pr2_wrist_transmission(self):
+        xml = '''<robot name="test" version="1.0">
+  <transmission name="wrist" type="pr2_mechanism_model/WristTransmission">
+    <rightActuator name="right_motor" mechanicalReduction="60.0"/>
+    <leftActuator name="left_motor" mechanicalReduction="61.5"/>
+    <flexJoint name="flex" mechanicalReduction="-1.0"/>
+    <rollJoint name="roll" mechanicalReduction="1.0"/>
+  </transmission>
+</robot>'''
+        robot = self.parse(xml)
+        wrist = robot.transmissions[0]
+        self.assertEqual(wrist.rightActuator.name, 'right_motor')
+        self.assertEqual(wrist.leftActuator.mechanicalReduction, 61.5)
+        self.assertEqual(wrist.flexJoint.mechanicalReduction, -1.0)
+        self.assertEqual(wrist.rollJoint.name, 'roll')
+        self.parse_and_compare(xml)
+        with self.assertRaises(xmlr.core.ParseError):
+            self.parse(xml.replace(' mechanicalReduction="-1.0"', ''))
+
     def test_link_material_missing_color_and_texture(self):
         xml = '''<?xml version="1.0"?>
 <robot name="test" version="1.0">

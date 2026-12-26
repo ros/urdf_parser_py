@@ -416,6 +416,41 @@ xmlr.reflect(PR2Transmission, tag='pr2_transmission', params=[
 ])
 
 
+class PR2WristComponent(xmlr.Object):
+    """An actuator or joint in the legacy PR2 wrist transmission."""
+
+    def __init__(self, name=None, mechanicalReduction=None):
+        self.name = name
+        self.mechanicalReduction = mechanicalReduction
+
+
+xmlr.reflect(PR2WristComponent, tag='pr2_wrist_component', params=[
+    name_attribute,
+    xmlr.Attribute('mechanicalReduction', float),
+])
+
+
+class PR2WristTransmission(xmlr.Object):
+    def __init__(self, name=None, type=None, rightActuator=None,
+                 leftActuator=None, flexJoint=None, rollJoint=None):
+        self.name = name
+        self.type = type
+        self.rightActuator = rightActuator
+        self.leftActuator = leftActuator
+        self.flexJoint = flexJoint
+        self.rollJoint = rollJoint
+
+
+xmlr.reflect(PR2WristTransmission, tag='pr2_wrist_transmission', params=[
+    name_attribute,
+    xmlr.Attribute('type', str),
+    xmlr.Element('rightActuator', PR2WristComponent),
+    xmlr.Element('leftActuator', PR2WristComponent),
+    xmlr.Element('flexJoint', PR2WristComponent),
+    xmlr.Element('rollJoint', PR2WristComponent),
+])
+
+
 class Actuator(xmlr.Object):
     def __init__(self, name=None, mechanicalReduction=1):
         self.name = name
@@ -467,7 +502,8 @@ xmlr.reflect(Transmission, tag='new_transmission', params=[
 
 xmlr.add_type('transmission',
               xmlr.DuckTypedFactory('transmission',
-                                    [Transmission, PR2Transmission]))
+                                    [Transmission, PR2Transmission,
+                                     PR2WristTransmission]))
 
 
 class Robot(xmlr.Object):
