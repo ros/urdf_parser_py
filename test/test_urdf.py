@@ -31,6 +31,36 @@ class TestURDFParser(unittest.TestCase):
         rewritten = minidom.parseString(robot.to_xml_string())
         self.assertTrue(xml_matches(xml, rewritten))
 
+    def test_chain_with_parent_cycle(self):
+        robot = self.parse("""
+<robot name="cycle">
+  <link name="base"/>
+  <link name="a"/>
+  <link name="b"/>
+  <joint name="ab" type="fixed"><parent link="a"/><child link="b"/></joint>
+  <joint name="ba" type="fixed"><parent link="b"/><child link="a"/></joint>
+</robot>""")
+        # Bound the regression test even if traversal stops detecting cycles.
+        parents = robot.parent_map
+        robot.parent_map = mock.MagicMock()
+        robot.parent_map.__getitem__.side_effect = [parents['a'], parents['b']] * 3
+        with self.assertRaisesRegex(ValueError, "Cycle.*'a'"):
+            robot.get_chain('base', 'a', joints=False, links=False)
+
+    def test_chain_stops_at_requested_ancestor(self):
+        robot = self.parse("""
+<robot name="tree">
+  <link name="base"/>
+  <link name="mid"/>
+  <link name="tip"/>
+  <joint name="one" type="fixed"><parent link="base"/><child link="mid"/></joint>
+  <joint name="two" type="continuous"><parent link="mid"/><child link="tip"/></joint>
+</robot>""")
+        self.assertEqual(robot.get_chain('mid', 'tip'), ['mid', 'two', 'tip'])
+        self.assertEqual(robot.get_chain('base', 'tip', fixed=False),
+                         ['base', 'mid', 'two', 'tip'])
+        self.assertEqual(robot.get_chain('tip', 'tip'), ['tip'])
+
     def test_new_transmission(self):
         xml = '''<?xml version="1.0"?>
 <robot name="test" version="1.0">

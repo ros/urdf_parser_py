@@ -519,7 +519,11 @@ class Robot(xmlr.Object):
         if links:
             chain.append(tip)
         link = tip
+        visited = set()
         while link != root:
+            if link in visited:
+                raise ValueError("Cycle in parent chain at link '{}'".format(link))
+            visited.add(link)
             (joint, parent) = self.parent_map[link]
             if joints:
                 if fixed or self.joint_map[joint].joint_type != 'fixed':
