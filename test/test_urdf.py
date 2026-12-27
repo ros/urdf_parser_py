@@ -113,6 +113,15 @@ class TestURDFParser(unittest.TestCase):
 </robot>'''
         self.parse_and_compare(xml)
 
+    def test_rgb_color_constructor(self):
+        rgb = [0.2, 0.4, 0.6]
+        for color in (urdf.Color(*rgb), urdf.Color(tuple(rgb)), urdf.Color(rgb)):
+            self.assertEqual(list(color.rgba), [0.2, 0.4, 0.6, 1.0])
+            restored = urdf.Color.from_xml_string(color.to_xml_string())
+            self.assertEqual(restored.rgba, [0.2, 0.4, 0.6, 1.0])
+        self.assertEqual(rgb, [0.2, 0.4, 0.6])
+        self.assertEqual(urdf.Color(0, 0, 0, 0).rgba, (0, 0, 0, 0))
+
     def test_link_material_missing_color_and_texture(self):
         xml = '''<?xml version="1.0"?>
 <robot name="test" version="1.0">
