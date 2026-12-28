@@ -59,7 +59,7 @@ class Color(xmlr.Object):
             self.rgba = None
         if self.rgba is not None:
             if len(self.rgba) == 3:
-                self.rgba += [1.]
+                self.rgba = list(self.rgba) + [1.]
             if len(self.rgba) != 4:
                 raise Exception('Invalid color argument count')
 
